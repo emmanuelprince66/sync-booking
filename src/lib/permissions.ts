@@ -16,7 +16,7 @@ export const SUPER_ADMIN_ROLES = ['OWNER', 'ADMIN-ATTENDANT', 'MANAGER'] as cons
 export const isSuperAdminRole = (role: string | undefined | null) => !role || (SUPER_ADMIN_ROLES as readonly string[]).includes(role.toUpperCase())
 
 /** App areas a route or sidebar link belongs to. */
-export type AppArea = 'overview' | 'bookings' | 'calendar' | 'wallet' | 'clients' | 'services' | 'categories' | 'settings' | 'kyc'
+export type AppArea = 'overview' | 'bookings' | 'calendar' | 'wallet' | 'clients' | 'referrals' | 'services' | 'categories' | 'settings' | 'kyc'
 
 /** Each route area → its rule in lib/access-map.ts. */
 const AREA_ACCESS: Record<AppArea, AccessArea> = {
@@ -25,6 +25,7 @@ const AREA_ACCESS: Record<AppArea, AccessArea> = {
   calendar: 'bookings',
   wallet: 'transactions',
   clients: 'clients',
+  referrals: 'referrals',
   services: 'services',
   categories: 'categories',
   settings: 'setup',
@@ -65,6 +66,7 @@ export function permissionsFor(user: Pick<AuthUser, 'id' | 'role' | 'permissions
     canEditClients: can('editClients'),
     canDeleteClients: can('deleteClients'),
     canExportClients: can('exportClients'),
+    canManageReferrals: can('manageReferrals'),
     /** Setup, KYC, storefront and branches. */
     canManageBusiness: can('setup'),
     canInviteStaff: can('setup') && can('inviteStaff'),

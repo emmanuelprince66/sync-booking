@@ -1,4 +1,4 @@
-import { CheckCircle2, Home, Settings, Sparkles, Users, Wallet, type LucideIcon } from 'lucide-react'
+import { CheckCircle2, Home, Settings, Share2, Sparkles, Users, Wallet, type LucideIcon } from 'lucide-react'
 import type { AppArea } from '@/lib/permissions'
 import { paths } from '@/routes/paths'
 
@@ -18,5 +18,6 @@ export const navItems: NavItem[] = [
   { id: 'wallet', label: 'Wallet', to: paths.wallet, icon: Wallet },
   { id: 'clients', label: 'Clients', to: paths.clients, icon: Users },
   { id: 'services', label: 'Services', to: paths.services, icon: Sparkles },
+  { id: 'referrals', label: 'Affiliate & Referral', to: paths.referrals, icon: Share2 },
   { id: 'settings', label: 'Setup', to: paths.settings, icon: Settings },
 ]

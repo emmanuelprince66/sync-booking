@@ -7,7 +7,7 @@ import { pages } from './pages'
 import { paths } from './paths'
 import { AvailabilityRedirect, BranchDetailRedirect, BranchesRedirect, StorefrontRedirect, TeamRedirect } from './redirects'
 
-const { AuthPage, SelectBusinessPage, OverviewPage, CalendarPage, BookingsPage, WalletPage, ClientsPage, ClientDetailPage, ServicesPage, CategoriesPage, CustomDomainPage, SettingsPage, KycPage } = pages
+const { AuthPage, SelectBusinessPage, OverviewPage, CalendarPage, BookingsPage, WalletPage, ClientsPage, ClientDetailPage, ReferralsPage, ReferralProgrammePage, ServicesPage, CategoriesPage, CustomDomainPage, SettingsPage, KycPage } = pages
 
 export const router = createBrowserRouter([
   {
@@ -36,6 +36,7 @@ export const router = createBrowserRouter([
           { element: <RequireArea area="bookings"/>, children: [{ path: paths.bookings, element: <BookingsPage/> }] },
           { element: <RequireArea area="wallet"/>, children: [{ path: paths.wallet, element: <WalletPage/> }] },
           { element: <RequireArea area="clients"/>, children: [{ path: paths.clients, element: <ClientsPage/> }, { path: paths.clientDetail, element: <ClientDetailPage/> }] },
+          { element: <RequireArea area="referrals"/>, children: [{ path: paths.referrals, element: <ReferralsPage/> }, { path: paths.referralProgramme, element: <ReferralProgrammePage/> }] },
           { element: <RequireArea area="services"/>, children: [{ path: paths.services, element: <ServicesPage/> }] },
           // Availability is a tab of Services now (the tab itself is Super admin only).
           { path: paths.availability, element: <AvailabilityRedirect/> },

@@ -12,6 +12,8 @@ export const paths = {
   wallet: '/wallet',
   clients: '/clients',
   clientDetail: '/clients/:clientId',
+  referrals: '/referrals',
+  referralProgramme: '/referrals/:programmeId',
   services: '/services',
   serviceCategories: '/services/categories',
   availability: '/availability',
@@ -42,3 +44,4 @@ export const servicesPath = (tab: ServicesTab) => (tab === 'services' ? paths.se
 
 /** One client's page. */
 export const clientPath = (id: string) => `/clients/${encodeURIComponent(id)}`
+export const referralProgrammePath = (id: string) => `${paths.referrals}/${encodeURIComponent(id)}`

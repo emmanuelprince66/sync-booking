@@ -39,6 +39,12 @@ export const ACCESS = {
   /** Export the client list. No sink key; closest is customers:edit with the admin role rule. */
   exportClients: { matrix: ['customers:edit'], roles: 'adminLike' },
 
+  // ─── Affiliate & Referral (Sync Loyalty) ────────────────────────────────
+  /** Referral programme list and details. */
+  referrals: { matrix: ['loyalty:view'], roles: 'everyone' },
+  /** Create/edit/pause programmes and enrol participants. */
+  manageReferrals: { matrix: ['loyalty:create', 'loyalty:edit'], roles: 'adminLike' },
+
   // ─── Services (sink: booking services / Products) ──────────────────────
   /** Services page (own service history for attendants). Nearest sink key: bookings:view. */
   services: { matrix: ['bookings:view'], roles: 'everyone' },
@@ -73,6 +79,7 @@ export const PAGE_AREAS: readonly (readonly [string, AccessArea])[] = [
   ['/calendar', 'bookings'],
   ['/bookings', 'bookings'],
   ['/clients', 'clients'],
+  ['/referrals', 'referrals'],
   ['/wallet', 'transactions'],
   ['/storefront', 'setup'],
   ['/settings', 'setup'],
