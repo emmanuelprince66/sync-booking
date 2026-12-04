@@ -66,6 +66,7 @@ export default function CalendarPage() {
       {page.canAddBooking && <Button onClick={page.openNewBooking} disabled={page.atBookingLimit} title={page.bookingLimitNote || undefined}><Plus size={17}/> New booking</Button>}
     </>}/>
     {page.canAddBooking && page.atBookingLimit && <PlanLimitNote className="mb-4">{page.bookingLimitNote}</PlanLimitNote>}
+    {page.canAddBooking && page.bookingCapNote && <PlanLimitNote className="mb-4">{page.bookingCapNote}</PlanLimitNote>}
     <div className="mb-4 flex items-center justify-between gap-3">
       <p className="truncate text-sm font-black text-[#173A2E]">{page.rangeLabel}</p>
       <div className="flex shrink-0 gap-1">

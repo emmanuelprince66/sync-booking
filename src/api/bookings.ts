@@ -357,6 +357,8 @@ const useInvalidateBookings = () => {
   return () => Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.bookings }),
     queryClient.invalidateQueries({ queryKey: queryKeys.booking }),
+    // Plan usage (bookings today / this week) moves with every booking change.
+    queryClient.invalidateQueries({ queryKey: ['active-plan'] }),
   ])
 }
 

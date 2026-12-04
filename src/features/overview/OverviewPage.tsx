@@ -43,6 +43,7 @@ export default function OverviewPage() {
       {page.canAddBooking && <Button onClick={page.openNewBooking} disabled={page.atBookingLimit} title={page.bookingLimitNote || undefined} className="shrink-0"><Plus size={17}/> New booking</Button>}
     </div>
     {page.canAddBooking && page.atBookingLimit && <PlanLimitNote>{page.bookingLimitNote}</PlanLimitNote>}
+    {page.canAddBooking && page.bookingCapNote && <PlanLimitNote>{page.bookingCapNote}</PlanLimitNote>}
 
     <section aria-label="Today at a glance" className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {page.cards.map(card => <ColorStatCard key={card.label} size="lg" label={card.label} value={card.value} note={card.note} icon={card.icon} tone={card.tone} loading={card.isLoading}/>)}

@@ -37,12 +37,18 @@ function CurrentPlanCard({ summary, name }: { summary: PlanSummary; name: string
     ['Inventory limit', countLabel(summary.inventoryLimit)],
     ['Customer limit', countLabel(summary.customerLimit)],
   ]
+  if (summary.serviceLimit !== null) features.push(['Services limit', countLabel(summary.serviceLimit)])
   if (hasBookings) features.push(['Bookings limit', countLabel(summary.bookingsLimit)])
+  if (summary.bookingsPerDayLimit !== null) features.push(['Bookings a day', countLabel(summary.bookingsPerDayLimit)])
+  if (summary.bookingsPerWeekLimit !== null) features.push(['Bookings a week', countLabel(summary.bookingsPerWeekLimit)])
   const usage: UsageRow[] = [
     { label: 'Inventory used', used: summary.inventoryCount, limit: summary.inventoryLimit },
     { label: 'Customers added', used: summary.customerCount, limit: summary.customerLimit },
   ]
+  if (summary.serviceLimit !== null) usage.push({ label: 'Services added', used: summary.serviceCount ?? 0, limit: summary.serviceLimit })
   if (hasBookings) usage.push({ label: 'Bookings', used: summary.bookingsCount ?? 0, limit: summary.bookingsLimit })
+  if (summary.bookingsPerDayLimit !== null) usage.push({ label: 'Bookings today', used: summary.bookingsToday ?? 0, limit: summary.bookingsPerDayLimit })
+  if (summary.bookingsPerWeekLimit !== null) usage.push({ label: 'Bookings this week', used: summary.bookingsThisWeek ?? 0, limit: summary.bookingsPerWeekLimit })
   const duration = summary.duration ? durationLabel(summary.duration) : ''
 
   return <div className="rounded-2xl border border-border bg-white p-6">

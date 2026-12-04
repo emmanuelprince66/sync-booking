@@ -24,7 +24,7 @@ type OverviewCard = { label: string; value: string; note: string; tone: StatTone
  * with no business-wide figures (new clients, booking rate, revenue).
  */
 export function useOverview() {
-  const { openNewBooking, openBooking, canAddBooking, atBookingLimit, bookingLimitNote } = useBookingActions()
+  const { openNewBooking, openBooking, canAddBooking, atBookingLimit, bookingLimitNote, bookingCapNote } = useBookingActions()
   const { isAttendant, canManageServices } = usePermissions()
   const moneyCompact = useFormatMoneyCompact()
   const bookingsQuery = useDefaultBookings()
@@ -107,6 +107,7 @@ export function useOverview() {
     canAddBooking,
     atBookingLimit,
     bookingLimitNote,
+    bookingCapNote,
     openBooking,
   }
 }

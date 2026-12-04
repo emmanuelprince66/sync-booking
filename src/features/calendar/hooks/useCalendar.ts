@@ -51,7 +51,7 @@ const assignLanes = <T extends { start: number; end: number; lane?: number; lane
 
 /** Week view: open days as columns, opening hours as rows, bookings and blocked time on top. */
 export function useCalendar() {
-  const { openNewBooking, openBooking, canAddBooking, atBookingLimit, bookingLimitNote } = useBookingActions()
+  const { openNewBooking, openBooking, canAddBooking, atBookingLimit, bookingLimitNote, bookingCapNote } = useBookingActions()
   const [params] = useSearchParams()
   const [weekStart, setWeekStart] = useState(() => startOfWeek(params.get('date') ? fromIsoDate(params.get('date') as string) : new Date()))
   const [selectedDay, setSelectedDay] = useState(() => params.get('date') ?? todayIso())
@@ -116,6 +116,7 @@ export function useCalendar() {
     canAddBooking,
     atBookingLimit,
     bookingLimitNote,
+    bookingCapNote,
     openBooking,
     days,
     hours,

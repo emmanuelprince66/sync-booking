@@ -220,7 +220,8 @@ const deleteService = (id: string) => {
 
 const useInvalidateServices = () => {
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: queryKeys.services })
+  // Plan usage (service_count) moves with every service change.
+  return () => Promise.all([queryClient.invalidateQueries({ queryKey: queryKeys.services }), queryClient.invalidateQueries({ queryKey: ['active-plan'] })])
 }
 
 export const useCreateService = () => {

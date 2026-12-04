@@ -23,10 +23,12 @@ export function useServicesPage() {
   const active = services.filter(service => service.isActive)
   const average = active.length ? active.reduce((sum, service) => sum + service.amount, 0) / active.length : 0
   const total = query.data?.total ?? services.length
-  // Service uploads (inventory_count): the backend's live count first, else this business's service total.
+  // Services have their own plan limit (no_of_services / service_limit, Dec 2026); older backends counted them as inventory.
+  // The backend's live count first, else this business's service total.
   const gate = usePlanGate()
-  const atServiceLimit = gate.atLimit('inventory_count', gate.used('inventory_count') ?? (query.data ? total : undefined))
-  const serviceLimit = gate.limit('inventory_count')
+  const serviceField = gate.limit('no_of_services') !== undefined ? 'no_of_services' : 'inventory_count'
+  const atServiceLimit = gate.atLimit(serviceField, gate.used(serviceField) ?? (query.data ? active.length : undefined))
+  const serviceLimit = gate.limit(serviceField)
 
   return {
     // Services carry no bookings count (sales_count is a customer field), so cards don't show one.

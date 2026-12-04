@@ -12,13 +12,16 @@ import { asRecord, isLive, listFrom, num, str, type UnknownRecord } from './http
  *  GET  user/active_plan/?business_id=   flat: { plan_id, start_date, end_date, amount, duration,
  *                                        inventory_count, inventory_limit, customer_count, customer_limit }
  *                                        (+ bookings_count / bookings_limit / attendants / business_count /
- *                                        custom_domain_allowed where the backend sends them). business_id only
+ *                                        custom_domain_allowed where the backend sends them). Dec 2026: services are
+ *                                        no longer in inventory_count: service_count / service_limit, and the booking
+ *                                        caps bookings_today_count / bookings_per_day_limit, bookings_this_week_count /
+ *                                        bookings_per_week_limit (week = Monday–Sunday, by booking date). business_id only
  *                                        for a branch billed on its own.
  *  POST user/subscribe/                  { plan, duration: MONTHLY|QUARTERLY|BIANNUAL|ANNUAL, business_id? } → { payment_url }
  * A branch that isn't the founding one needs its own subscription (business.is_founding / is_subscribed).
  */
 
-export type PlanField = 'no_of_bookings' | 'no_of_attendants' | 'no_of_business' | 'customers_count' | 'inventory_count' | 'custom_domain'
+export type PlanField = 'no_of_bookings' | 'bookings_per_day' | 'bookings_per_week' | 'no_of_services' | 'no_of_attendants' | 'no_of_business' | 'customers_count' | 'inventory_count' | 'custom_domain'
 export type BillingPeriod = 'MONTHLY' | 'QUARTERLY' | 'BIANNUAL' | 'ANNUAL'
 
 export const BILLING_PERIODS: { value: BillingPeriod; label: string; priceKey: string; months: number }[] = [
@@ -31,9 +34,11 @@ export const BILLING_PERIODS: { value: BillingPeriod; label: string; priceKey: s
 /** What CLIQBOOK shows per plan, in the backend's wording of the matrix. */
 export const BOOKING_PLAN_FEATURES: { field: PlanField; label: string; unit?: string }[] = [
   { field: 'no_of_bookings', label: 'Bookings', unit: 'a month' },
+  { field: 'bookings_per_day', label: 'Bookings', unit: 'a day' },
+  { field: 'bookings_per_week', label: 'Bookings', unit: 'a week' },
+  { field: 'no_of_services', label: 'Services' },
   { field: 'no_of_attendants', label: 'Attendants' },
   { field: 'no_of_business', label: 'Branches' },
-  { field: 'inventory_count', label: 'Services' },
   { field: 'customers_count', label: 'Client records' },
   { field: 'custom_domain', label: 'Custom domain' },
 ]
@@ -55,6 +60,14 @@ export type PlanSummary = {
   customerLimit: number | null
   bookingsCount: number | null
   bookingsLimit: number | null
+  /** Dec 2026: active services, counted apart from inventory products. */
+  serviceCount: number | null
+  serviceLimit: number | null
+  /** Dec 2026: bookings on today's date / this Monday–Sunday week, against the plan's caps. */
+  bookingsToday: number | null
+  bookingsPerDayLimit: number | null
+  bookingsThisWeek: number | null
+  bookingsPerWeekLimit: number | null
   /** Added by the backend (Nov 2026): the tier's name and numeric id (user/plans/ id). */
   planName: string
   subscriptionPlanId: string
@@ -77,6 +90,12 @@ export const summaryOf = (root: UnknownRecord): PlanSummary => ({
   customerLimit: maybeNum(root.customer_limit),
   bookingsCount: maybeNum(root.bookings_count),
   bookingsLimit: maybeNum(root.bookings_limit),
+  serviceCount: maybeNum(root.service_count),
+  serviceLimit: maybeNum(root.service_limit),
+  bookingsToday: maybeNum(root.bookings_today_count),
+  bookingsPerDayLimit: maybeNum(root.bookings_per_day_limit),
+  bookingsThisWeek: maybeNum(root.bookings_this_week_count),
+  bookingsPerWeekLimit: maybeNum(root.bookings_per_week_limit),
   planName: str(root.plan_name),
   subscriptionPlanId: str(root.subscription_plan_id),
   attendantsLimit: maybeNum(root.no_of_attendants),
@@ -115,11 +134,17 @@ const mapActivePlan = (value: unknown): ActivePlan => {
   if (summary.inventoryLimit !== null) limits.inventory_count = summary.inventoryLimit
   if (summary.customerLimit !== null) limits.customers_count = summary.customerLimit
   if (summary.bookingsLimit !== null) limits.no_of_bookings = summary.bookingsLimit
+  if (summary.serviceLimit !== null) limits.no_of_services = summary.serviceLimit
+  if (summary.bookingsPerDayLimit !== null) limits.bookings_per_day = summary.bookingsPerDayLimit
+  if (summary.bookingsPerWeekLimit !== null) limits.bookings_per_week = summary.bookingsPerWeekLimit
   if (typeof root.custom_domain_allowed === 'boolean') limits.custom_domain = root.custom_domain_allowed
   const usage: ActivePlan['usage'] = {}
   if (summary.inventoryCount !== null) usage.inventory_count = summary.inventoryCount
   if (summary.customerCount !== null) usage.customers_count = summary.customerCount
   if (summary.bookingsCount !== null) usage.no_of_bookings = summary.bookingsCount
+  if (summary.serviceCount !== null) usage.no_of_services = summary.serviceCount
+  if (summary.bookingsToday !== null) usage.bookings_per_day = summary.bookingsToday
+  if (summary.bookingsThisWeek !== null) usage.bookings_per_week = summary.bookingsThisWeek
   if (summary.attendants !== null) usage.no_of_attendants = summary.attendants
   if (summary.businesses !== null) usage.no_of_business = summary.businesses
   return {
@@ -136,10 +161,10 @@ const mapActivePlan = (value: unknown): ActivePlan => {
 
 /** The live plans list (user/plans/, Nov 2026), used as sample data in mock mode. */
 const SAMPLE_PLANS: Plan[] = [
-  { id: '5', name: 'FREE', prices: { monthly: 0, quarterly: 0, biannually: 0, annually: 0 }, limits: { no_of_attendants: 0, no_of_business: 1, inventory_count: 5, customers_count: 50 }, raw: { inventory_count: 5, customers_count: 50 } },
-  { id: '2', name: 'STARTER', prices: { monthly: 3000, quarterly: 9000, biannually: 15000, annually: 30000 }, limits: { no_of_attendants: 0, no_of_business: 1, inventory_count: 70, customers_count: 100 }, raw: { inventory_count: 70, customers_count: 100 } },
-  { id: '3', name: 'SYNC-PLUS', prices: { monthly: 5000, quarterly: 15000, biannually: 30000, annually: 50000 }, limits: { no_of_attendants: 10, no_of_business: 1, inventory_count: 350, customers_count: 300 }, raw: { inventory_count: 350, customers_count: 300 } },
-  { id: '4', name: 'SYNC-PRO', prices: { monthly: 13000, quarterly: 39000, biannually: 78000, annually: 130000 }, limits: { no_of_attendants: 7, no_of_business: 2, inventory_count: 6000, customers_count: -1 }, raw: { inventory_count: 6000, customers_count: -1 } },
+  { id: '5', name: 'FREE', prices: { monthly: 0, quarterly: 0, biannually: 0, annually: 0 }, limits: { no_of_services: 10, bookings_per_day: 10, bookings_per_week: 50, no_of_attendants: 0, no_of_business: 1, inventory_count: 5, customers_count: 50 }, raw: { inventory_count: 5, customers_count: 50 } },
+  { id: '2', name: 'STARTER', prices: { monthly: 3000, quarterly: 9000, biannually: 15000, annually: 30000 }, limits: { no_of_services: 30, bookings_per_day: -1, bookings_per_week: -1, no_of_attendants: 0, no_of_business: 1, inventory_count: 70, customers_count: 100 }, raw: { inventory_count: 70, customers_count: 100 } },
+  { id: '3', name: 'SYNC-PLUS', prices: { monthly: 5000, quarterly: 15000, biannually: 30000, annually: 50000 }, limits: { no_of_services: 100, bookings_per_day: -1, bookings_per_week: -1, no_of_attendants: 10, no_of_business: 1, inventory_count: 350, customers_count: 300 }, raw: { inventory_count: 350, customers_count: 300 } },
+  { id: '4', name: 'SYNC-PRO', prices: { monthly: 13000, quarterly: 39000, biannually: 78000, annually: 130000 }, limits: { no_of_services: -1, bookings_per_day: -1, bookings_per_week: -1, no_of_attendants: 7, no_of_business: 2, inventory_count: 6000, customers_count: -1 }, raw: { inventory_count: 6000, customers_count: -1 } },
 ]
 
 /** A non-founding branch is billed on its own (sink's branchSubscription). */
@@ -166,7 +191,7 @@ const useActivePlanRaw = () => {
     queryKey: ['active-plan', planBusinessId ?? 'founding'],
     queryFn: async () => (isLive()
       ? mapActivePlan(await apiRequest<unknown>(`user/active_plan/${planBusinessId ? `?business_id=${encodeURIComponent(planBusinessId)}` : ''}`))
-      : mockDelay(mapActivePlan({ plan_id: 'sample', start_date: '2025-03-17', end_date: '2036-03-24', amount: 0, duration: 'ANNUAL', inventory_count: 420, inventory_limit: 6000, customer_count: 1, customer_limit: -1 }))),
+      : mockDelay(mapActivePlan({ plan_id: 'sample', start_date: '2025-03-17', end_date: '2036-03-24', amount: 0, duration: 'ANNUAL', inventory_count: 420, inventory_limit: 6000, customer_count: 1, customer_limit: -1, service_count: 6, service_limit: -1, bookings_today_count: 3, bookings_per_day_limit: -1, bookings_this_week_count: 14, bookings_per_week_limit: -1 }))),
     retry: (count, error) => ![401, 404].includes((error as { status?: number })?.status ?? 0) && count < 1,
   })
 }

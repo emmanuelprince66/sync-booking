@@ -33,7 +33,7 @@ const plural = (count: number, word: string) => `${count} ${count === 1 ? word :
 export function useBookingsPage() {
   const money = useFormatMoney()
   const moneyCompact = useFormatMoneyCompact()
-  const { openNewBooking, openBooking, canAddBooking, atBookingLimit, bookingLimitNote } = useBookingActions()
+  const { openNewBooking, openBooking, canAddBooking, atBookingLimit, bookingLimitNote, bookingCapNote } = useBookingActions()
   const { canManageBookings } = usePermissions()
   const [params] = useSearchParams()
   const [tab, setTabState] = useState<BookingsTab>('All')
@@ -154,6 +154,7 @@ export function useBookingsPage() {
     canAddBooking,
     atBookingLimit,
     bookingLimitNote,
+    bookingCapNote,
     openBooking,
     isExporting,
     exportCsv: async () => {

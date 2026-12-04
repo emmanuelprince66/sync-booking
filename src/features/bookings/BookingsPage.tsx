@@ -46,6 +46,7 @@ export default function BookingsPage() {
       {page.canAddBooking && <Button onClick={page.openNewBooking} disabled={page.atBookingLimit} title={page.bookingLimitNote || undefined}><Plus size={17}/> New booking</Button>}
     </>}/>
     {page.canAddBooking && page.atBookingLimit && <PlanLimitNote className="mb-5">{page.bookingLimitNote}</PlanLimitNote>}
+    {page.canAddBooking && page.bookingCapNote && <PlanLimitNote className="mb-5">{page.bookingCapNote}</PlanLimitNote>}
     <StatCards page={page}/>
     <div className="rounded-2xl border border-border bg-white">
       <div className="flex flex-col gap-3 border-b border-border p-4">
