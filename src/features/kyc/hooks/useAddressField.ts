@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { queryKeys } from '@/api/query-keys'
 import { env } from '@/config/env'
 import { useDebounce } from '@/hooks/useDebounce'
+import { matchKycState } from '../address'
 import type { Kyc } from './useKyc'
 
 /**
@@ -73,15 +74,13 @@ export function useAddressField(kyc: Kyc) {
     suggestions: suggestions.data ?? [],
     searching: suggestions.isFetching,
     hasCoordinates,
-    /** Typing invalidates a picked suggestion, so the city and state that came with it are dropped. */
+    /** Typing (a flat number, a correction) drops the pinned point but keeps the city and state: they have their own fields. */
     type: (value: string) => {
       setQuery(value)
       setOpen(true)
       form.setValue('address', value)
       if (mode === 'autocomplete') {
         setHasCoordinates(false)
-        form.setValue('city', '')
-        form.setValue('state', '')
       }
     },
     choose: (suggestion: AddressSuggestion) => {
@@ -89,8 +88,10 @@ export function useAddressField(kyc: Kyc) {
       setOpen(false)
       form.setValue('address', suggestion.address || suggestion.label)
       form.setValue('city', suggestion.city)
-      form.setValue('state', suggestion.state)
-      form.clearErrors(['address', 'state'])
+      // Only a state from our list: an unrecognised one leaves the State dropdown for the user to pick.
+      const state = matchKycState(suggestion.state)
+      if (state) form.setValue('state', state)
+      form.clearErrors(['address', 'city', 'state'])
       setHasCoordinates(true)
     },
     close: () => setOpen(false),
